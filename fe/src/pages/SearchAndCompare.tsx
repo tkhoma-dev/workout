@@ -5,7 +5,7 @@ import type { ExerciseNameOption, WorkoutType } from "@/types";
 import WorkoutDetail from "@/components/general/WorkoutDetail";
 import WorkoutPieChart from "@/components/general/UI/chart/WorkoutPieChart";
 import { BsFlagFill } from "react-icons/bs";
-import { MdSearch, MdStar } from "react-icons/md";
+import { MdSearch } from "react-icons/md";
 import { apiUrl } from "@/utils/http";
 import { loadExerciseOptions } from "@/pages/new_workout/exercisesLoader";
 
@@ -33,15 +33,6 @@ function loadSearchWorkouts(
 
 function loadFlaggedWorkouts(): Promise<WorkoutType[]> {
   return fetch(apiUrl("/api/flagged")).then((response) => {
-    if (!response.ok) {
-      throw new Response("Not Found", { status: 404 });
-    }
-    return response.json() as Promise<WorkoutType[]>;
-  });
-}
-
-function loadFavoriteWorkouts(): Promise<WorkoutType[]> {
-  return fetch(apiUrl("/api/favorites")).then((response) => {
     if (!response.ok) {
       throw new Response("Not Found", { status: 404 });
     }
@@ -119,13 +110,14 @@ const SearchAndCompare = () => {
   const [onlySelected, setOnlySelected] = useState(false);
   const [workouts, setWorkouts] = useState<WorkoutType[] | undefined>(undefined);
   const [loading, setLoading] = useState(false);
-  const [showingFavorites, setShowingFavorites] = useState(false);
+  const [showingFlagged, setShowingFlagged] = useState(false);
 
   const search = async () => {
     setLoading(true);
     try {
       const data = await loadSearchWorkouts(selectedIds, onlySelected);
       setWorkouts(data);
+      setShowingFlagged(false);
       if (data.length === 0) {
         message.info("No workouts found for the selected exercises.");
       }
@@ -134,18 +126,16 @@ const SearchAndCompare = () => {
     }
   };
 
-  const toggleFavoritesFlagged = async () => {
+  const toggleFlaggedSearch = async () => {
+    if (showingFlagged) {
+      await search();
+      return;
+    }
     setLoading(true);
     try {
-      if (showingFavorites) {
-        const data = await loadFlaggedWorkouts();
-        setWorkouts(data);
-        setShowingFavorites(false);
-      } else {
-        const data = await loadFavoriteWorkouts();
-        setWorkouts(data);
-        setShowingFavorites(true);
-      }
+      const data = await loadFlaggedWorkouts();
+      setWorkouts(data);
+      setShowingFlagged(true);
     } finally {
       setLoading(false);
     }
@@ -200,12 +190,12 @@ const SearchAndCompare = () => {
           </span>
           <span className="text-white">Search</span>
         </Button>
-        <Button type="default" onClick={toggleFavoritesFlagged} loading={loading}>
-          <span className="text-red-600 mr-2">
-            {showingFavorites ? <BsFlagFill /> : <MdStar />}
+        <Button type="default" onClick={toggleFlaggedSearch} loading={loading}>
+          <span className={`${showingFlagged ? "text-sky-600" : "text-red-600"} mr-2`}>
+            {showingFlagged ? <MdSearch /> : <BsFlagFill />}
           </span>
           <span className="text-sky-600">
-            {showingFavorites ? "Show Flagged" : "Show Favorites"}
+            {showingFlagged ? "Show Search" : "Show Flagged"}
           </span>
         </Button>
       </div>
