@@ -30,7 +30,7 @@ const WorkoutDateAndTimeFields = ({
   return (
     <div className="text-sm text-slate-600 grid grid-cols-1 gap-4 px-16 md:grid-cols-3">
       <label className="flex flex-col gap-2 w-full max-w-xs">
-        <span className="text-sm font-medium text-slate-700">Workout Date</span>
+        <span className="text-sm font-medium text-slate-700 whitespace-nowrap">Workout Date</span>
         <input
           type="date"
           value={formData.date}
@@ -39,7 +39,7 @@ const WorkoutDateAndTimeFields = ({
         />
       </label>
       <label className="flex flex-col gap-2 w-full max-w-xs">
-        <span className="text-sm font-medium text-slate-700">Workout Time</span>
+        <span className="text-sm font-medium text-slate-700 whitespace-nowrap">Workout Time</span>
         <input
           type="text"
           inputMode="numeric"
@@ -51,7 +51,7 @@ const WorkoutDateAndTimeFields = ({
       </label>
       {showTemplateDate ? (
         <label className="flex flex-col gap-2 w-full max-w-xs">
-          <span className="text-sm font-medium text-slate-700">Template Workout Date</span>
+          <span className="text-sm font-medium text-slate-700 whitespace-nowrap">Template Workout Date</span>
           <input
             type="date"
             value={templateDate}
